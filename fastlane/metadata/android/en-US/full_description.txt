@@ -12,7 +12,7 @@ The Last Carrot is a small, self-contained lane tower defence game. It asks for 
 * Tesla - chain lightning that jumps between nearby enemies
 * Sun - pulses damage in a ring all around itself
 
-Every tower upgrades three times, can be sold back for 65% of what you spent, and can be told which enemy to prefer: first along the path, strongest, or nearest.
+Every tower can be upgraded many times, each level costing more and hitting harder. Towers can be sold back for 65% of what you spent, and can be told which enemy to prefer: first along the path, strongest, or nearest.
 
 <b>Five kinds of enemy</b>
 Ordinary thieves, fragile sprinters, huge swarms, armoured ironhides that shrug off direct damage, and garden overlords that take a serious bite out of your carrot if they get through.

@@ -247,14 +247,14 @@ class Search(
 
     /** 丟掉指向不存在的塔、或超過滿級次數的升級。 */
     private fun tidy(steps: List<Step>): List<Step> {
-        val ids = steps.filterIsInstance<Build>().mapTo(HashSet()) { it.id }
+        val types = steps.filterIsInstance<Build>().associate { it.id to it.type }
         val counts = HashMap<Int, Int>()
         return steps.filter { step ->
             if (step !is Upgrade) return@filter true
-            if (step.buildId !in ids) return@filter false
+            val type = types[step.buildId] ?: return@filter false
             val n = (counts[step.buildId] ?: 0) + 1
             counts[step.buildId] = n
-            n <= io.github.acidefluorhydrique.carrot.Tower.MAX_LEVEL - 1
+            n <= type.maxLevel - 1
         }
     }
 

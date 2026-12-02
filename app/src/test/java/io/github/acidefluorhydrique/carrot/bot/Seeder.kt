@@ -6,7 +6,6 @@ package io.github.acidefluorhydrique.carrot.bot
 import io.github.acidefluorhydrique.carrot.GameMap
 import io.github.acidefluorhydrique.carrot.LevelConfig
 import io.github.acidefluorhydrique.carrot.TargetMode
-import io.github.acidefluorhydrique.carrot.Tower
 import io.github.acidefluorhydrique.carrot.TowerType
 import kotlin.math.abs
 import kotlin.math.sqrt
@@ -71,7 +70,7 @@ class Geometry(level: LevelConfig) {
     fun score(type: TowerType, col: Int, row: Int, weights: FloatArray): Float {
         val ox = col + 0.5f
         val oy = row + 0.5f
-        val range = type.rangeCells(Tower.MAX_LEVEL)
+        val range = type.rangeCells(type.maxLevel)
         val r2 = range * range
         if (type != TowerType.ROCKET) {
             var sum = 0f
@@ -111,7 +110,7 @@ class Geometry(level: LevelConfig) {
     fun cover(type: TowerType, col: Int, row: Int, weights: FloatArray) {
         val ox = col + 0.5f
         val oy = row + 0.5f
-        val range = type.rangeCells(Tower.MAX_LEVEL)
+        val range = type.rangeCells(type.maxLevel)
         for (i in xs.indices) {
             val dx = xs[i] - ox
             val dy = ys[i] - oy

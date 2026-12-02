@@ -6,7 +6,7 @@
 <resources>
 
     <!-- App -->
-    <string name="app_name">The Last Carrot</string>
+    <string name="app_name">The Last Carrot Infinite</string>
 
     <!-- Main menu -->
     <string name="menu_title">The Last Carrot</string>
@@ -57,7 +57,7 @@
     <string name="help_enemies">Enemies</string>
     <string name="help_tower_line">%1$s %2$s (%3$d🪙) %4$s</string>
     <string name="help_enemy_line">%1$s %2$s: %3$s</string>
-    <string name="help_tower_note_1">Towers upgrade to level 3. Selling refunds 65% of what you spent.</string>
+    <string name="help_tower_note_1">Towers upgrade up to level 99 (Ice and Moon cap sooner, at max slow). Selling refunds 65% of what you spent.</string>
     <string name="help_tower_note_2">Select a tower to switch targeting: First / Strongest / Nearest.</string>
     <string name="help_enemy_note_1">Poison ignores armour. Ice slows even armoured units.</string>
     <string name="help_enemy_note_2">Call waves early for bonus gold. Speed (1x/2x/3x) is top right.</string>

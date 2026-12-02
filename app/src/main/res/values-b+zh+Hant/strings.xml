@@ -6,7 +6,7 @@
 <resources>
 
     <!-- App -->
-    <string name="app_name">最後一根蘿蔔</string>
+    <string name="app_name">最後一根蘿蔔 Infinite</string>
 
     <!-- 主選單 -->
     <string name="menu_title">最後一根蘿蔔</string>
@@ -57,7 +57,7 @@
     <string name="help_enemies">敵人</string>
     <string name="help_tower_line">%1$s %2$s（%3$d🪙）%4$s</string>
     <string name="help_enemy_line">%1$s %2$s：%3$s</string>
-    <string name="help_tower_note_1">每座塔可升到 3 級，賣出可退回 65% 投入。</string>
+    <string name="help_tower_note_1">每座塔最高可升到 99 級（冰塔與月亮減速滿了就封頂），賣出可退回 65% 投入。</string>
     <string name="help_tower_note_2">選中塔可切換選敵模式：最前 / 最強 / 最近。</string>
     <string name="help_enemy_note_1">毒傷無視護甲，冰塔可拖慢鐵甲獸。</string>
     <string name="help_enemy_note_2">提前催下一波可拿獎勵金，右上角可切 1x/2x/3x。</string>

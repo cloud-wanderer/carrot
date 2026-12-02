@@ -11,7 +11,8 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "io.github.acidefluorhydrique.carrot"
+        // 無限版與原版並存：安裝用的套件名加上 .infinite（namespace 與 Kotlin 套件不變）。
+        applicationId = "io.github.acidefluorhydrique.carrot.infinite"
         minSdk = 26
         targetSdk = 34
         versionCode = 12

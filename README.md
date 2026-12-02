@@ -63,7 +63,7 @@ rating. Levels unlock in order, and stars are awarded on how much carrot you hav
 | ⚡ Tesla | 130 | Chain lightning between nearby enemies |
 | ☀️ Sun | 110 | Pulses damage in a ring around itself |
 
-Each tower upgrades three times, refunds 65% when sold, and can be told whether to target the enemy
+Each tower upgrades up to level 99 (Ice and Moon stop earlier, once their slow is maxed), refunds 65% when sold, and can be told whether to target the enemy
 that is furthest along, the strongest, or the nearest. **Each level offers only four or five of your
 towers**, so the same roster produces different puzzles.
 

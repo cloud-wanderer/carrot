@@ -45,7 +45,12 @@ import math
 from pathlib import Path
 
 FPS = 60
-MAX_LEVEL = 3
+FROZEN_LEVEL = 3            # TowerType.FROZEN_LEVEL：射程、濺射、毒時間成長到這一級
+MAX_LEVEL = FROZEN_LEVEL    # 分析模型只比較 1..3 級；實際上限見 MAX_LEVELS
+MAX_LEVELS = {"ICE": 6, "MOON": 12}   # TowerType.maxLevel，其他塔 99
+DEFAULT_MAX_LEVEL = 99
+MAX_CHAIN_TARGETS = 10
+MIN_SLOW = 0.14
 POISON_TICK_FRAMES = 18
 PREP_FRAMES = 240   # EnemyManager.PREP_FRAMES：第一波等玩家按開始，獎勵金固定照這個算
 
@@ -55,21 +60,22 @@ SRC = Path(__file__).resolve().parent.parent / "app/src/main/java/io/github/acid
 
 TOWERS = {
     # name: (cost, damage(L), interval(L), rangeCells(L), kind)
-    "ARROW":  (50,  lambda L: 3 + L * 3,  lambda L: max(18, 40 - L * 6),   lambda L: 2.4 + L * 0.3,  "single"),
-    "ICE":    (60,  lambda L: 1 + L,      lambda L: max(24, 55 - L * 8),   lambda L: 2.0 + L * 0.3,  "single"),
-    "BOMB":   (85,  lambda L: 4 + L * 5,  lambda L: max(44, 85 - L * 10),  lambda L: 1.9 + L * 0.3,  "splash"),
-    "MOON":   (75,  lambda L: 1,          lambda L: max(46, 70 - L * 6),   lambda L: 2.7 + L * 0.35, "pulse"),
-    "POISON": (95,  lambda L: 1 + L,      lambda L: max(40, 72 - L * 8),   lambda L: 2.0 + L * 0.25, "poison"),
-    "ROCKET": (120, lambda L: 8 + L * 7,  lambda L: max(70, 120 - L * 13), lambda L: 3.2 + L * 0.4,  "pierce"),
-    "LIGHT":  (130, lambda L: 3 + L * 3,  lambda L: max(30, 62 - L * 9),   lambda L: 2.5 + L * 0.35, "chain"),
-    "SUN":    (110, lambda L: 2 + L * 2,  lambda L: max(40, 66 - L * 7),   lambda L: 2.7 + L * 0.35, "pulse"),
+    "ARROW":  (50,  lambda L: 3 + L * 3,  lambda L: max(10, 40 - L * 6),   lambda L: 2.4 + min(L, 3) * 0.3,  "single"),
+    "ICE":    (60,  lambda L: 1 + L,      lambda L: max(12, 55 - L * 8),   lambda L: 2.0 + min(L, 3) * 0.3,  "single"),
+    "BOMB":   (85,  lambda L: 4 + L * 5,  lambda L: max(20, 85 - L * 10),  lambda L: 1.9 + min(L, 3) * 0.3,  "splash"),
+    "MOON":   (75,  lambda L: 1,          lambda L: max(30, 70 - L * 6),   lambda L: 2.7 + min(L, 3) * 0.35, "pulse"),
+    "POISON": (95,  lambda L: 1 + L,      lambda L: max(16, 72 - L * 8),   lambda L: 2.0 + min(L, 3) * 0.25, "poison"),
+    "ROCKET": (120, lambda L: 8 + L * 7,  lambda L: max(40, 120 - L * 13), lambda L: 3.2 + min(L, 3) * 0.4,  "pierce"),
+    "LIGHT":  (130, lambda L: 3 + L * 3,  lambda L: max(14, 62 - L * 9),   lambda L: 2.5 + min(L, 3) * 0.35, "chain"),
+    "SUN":    (110, lambda L: 2 + L * 2,  lambda L: max(20, 66 - L * 7),   lambda L: 2.7 + min(L, 3) * 0.35, "pulse"),
 }
 
 UNLOCK_AT = {"ARROW": 1, "ICE": 2, "BOMB": 5, "MOON": 7, "POISON": 9,
              "ROCKET": 11, "LIGHT": 13, "SUN": 15}
 
-SPLASH_CELLS = lambda L: 1.2 + L * 0.2          # Tower.splashRadius
-CHAIN_TARGETS = lambda L: 1 + L                 # Tower.chainTargets
+SPLASH_CELLS = lambda L: 1.2 + min(L, FROZEN_LEVEL) * 0.2   # Tower.splashCells
+CHAIN_TARGETS = lambda L: min(1 + L, MAX_CHAIN_TARGETS)     # Tower.chainTargets
+
 
 # 穿透彈打出去之後不受射程限制，會一路飛到出界。它到底掃到幾隻，
 # 取決於彈道有沒有對齊一段直路 —— 這是整個模型裡唯一跟擺位有關的假設。
@@ -78,8 +84,8 @@ PIERCE_CORRIDOR_CELLS = 6.0
 
 
 def upgrade_cost(name, level):
-    """Tower.kt: ((baseCost * 1.15 * level) / 5).toInt() * 5"""
-    return int((TOWERS[name][0] * 1.15 * level) / 5) * 5
+    """Tower.upgradeCost：基礎價 × 1.15 × 等級，捨去到 5 的倍數"""
+    return TOWERS[name][0] * 115 * level // 500 * 5
 
 
 def total_cost(name, level):
@@ -608,8 +614,8 @@ def simulate_endless(slots, max_waves=200, rows=None, stop_at_death=True):
 COLS, ROWS = 16, 8                          # GameMap.COLS / ROWS
 BOSS_ARMOR = KIND_STATS["BOSS"][3]
 SLOW = {                                    # 最強的減速（倍率越小越強），減速不疊加，見 Enemy.applySlow
-    "ICE": lambda L: 0.62 - L * 0.08,       # Tower.slowFactor
-    "MOON": lambda L: 0.86 - L * 0.06,      # Tower.auraSlowFactor；太陽也是脈衝，但不減速（TowerManager.firePulse）
+    "ICE": lambda L: max(MIN_SLOW, 0.62 - L * 0.08),       # Tower.slowFactor
+    "MOON": lambda L: max(MIN_SLOW, 0.86 - L * 0.06),      # Tower.auraSlowFactor；太陽也是脈衝，但不減速（TowerManager.firePulse）
 }
 
 

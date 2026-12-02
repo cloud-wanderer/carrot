@@ -104,7 +104,7 @@ class TowerUpgradePanel {
         )
         TowerType.ICE -> Strings.format(
             R.string.tower_stat_slow,
-            ((1f - tower.slowFactor) * 100).toInt(), tower.slowDuration / 60
+            Math.round((1f - tower.slowFactor) * 100), tower.slowDuration / 60
         )
         TowerType.BOMB -> Strings.format(
             R.string.tower_stat_splash, cells(tower.splashCells)
@@ -121,7 +121,7 @@ class TowerUpgradePanel {
         TowerType.SUN -> Strings.format(R.string.tower_stat_pulse, cells(tower.rangeCells))
         TowerType.MOON -> Strings.format(
             R.string.tower_stat_aura,
-            ((1f - tower.auraSlowFactor) * 100).toInt(), cells(tower.rangeCells)
+            Math.round((1f - tower.auraSlowFactor) * 100), cells(tower.rangeCells)
         )
         TowerType.ROCKET -> Strings.format(R.string.tower_stat_pierce, cells(tower.rangeCells))
     }

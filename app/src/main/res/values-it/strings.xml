@@ -7,7 +7,7 @@
 <resources>
 
     <!-- App -->
-    <string name="app_name">The Last Carrot</string>
+    <string name="app_name">The Last Carrot Infinite</string>
 
     <!-- Menu principale -->
     <string name="menu_title">The Last Carrot</string>
@@ -58,7 +58,7 @@
     <string name="help_enemies">Nemici</string>
     <string name="help_tower_line">%1$s %2$s (%3$d🪙) %4$s</string>
     <string name="help_enemy_line">%1$s %2$s: %3$s</string>
-    <string name="help_tower_note_1">Le torri possono arrivare al livello 3. Vendendole recuperi il 65% di quanto hai speso.</string>
+    <string name="help_tower_note_1">Le torri possono arrivare al livello 99 (Ghiaccio e Luna si fermano prima, al rallentamento massimo). Vendendole recuperi il 65% di quanto hai speso.</string>
     <string name="help_tower_note_2">Seleziona una torre per cambiare bersaglio: primo, più forte o più vicino.</string>
     <string name="help_enemy_note_1">Il veleno ignora l\'armatura. Il ghiaccio rallenta anche le unità corazzate.</string>
     <string name="help_enemy_note_2">Anticipa le ondate per ottenere oro bonus. La velocità (1x/2x/3x) è in alto a destra.</string>

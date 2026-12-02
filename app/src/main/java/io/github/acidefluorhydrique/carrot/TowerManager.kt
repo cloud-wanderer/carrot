@@ -431,8 +431,9 @@ class TowerManager(private val gameMap: GameMap) {
         for (snapshot in snapshots) {
             if (!gameMap.isValidCell(snapshot.col, snapshot.row)) continue
             if (!gameMap.canPlaceTower(snapshot.col, snapshot.row)) continue
-            val tower = Tower(snapshot.col, snapshot.row, TowerType.fromName(snapshot.type), gameMap).also {
-                it.level = snapshot.level.coerceIn(1, Tower.MAX_LEVEL)
+            val type = TowerType.fromName(snapshot.type)
+            val tower = Tower(snapshot.col, snapshot.row, type, gameMap).also {
+                it.level = snapshot.level.coerceIn(1, type.maxLevel)
                 it.cooldown = snapshot.cooldown
                 it.aimAngle = snapshot.aimAngle
                 it.invested = snapshot.invested

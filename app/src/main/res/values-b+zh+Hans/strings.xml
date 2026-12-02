@@ -6,7 +6,7 @@
 <resources>
 
     <!-- App -->
-    <string name="app_name">最后一根萝卜</string>
+    <string name="app_name">最后一根萝卜 Infinite</string>
 
     <!-- 主菜单 -->
     <string name="menu_title">最后一根萝卜</string>
@@ -57,7 +57,7 @@
     <string name="help_enemies">敌人</string>
     <string name="help_tower_line">%1$s %2$s（%3$d🪙）%4$s</string>
     <string name="help_enemy_line">%1$s %2$s：%3$s</string>
-    <string name="help_tower_note_1">每座塔可升到 3 级，卖出可退回 65% 投入。</string>
+    <string name="help_tower_note_1">每座塔最高可升到 99 级（冰塔与月亮减速满了就封顶），卖出可退回 65% 投入。</string>
     <string name="help_tower_note_2">选中塔可切换选敌模式：最前 / 最强 / 最近。</string>
     <string name="help_enemy_note_1">毒伤无视护甲，冰塔可拖慢铁甲兽。</string>
     <string name="help_enemy_note_2">提前催下一波可拿奖励金，右上角可切 1x/2x/3x。</string>

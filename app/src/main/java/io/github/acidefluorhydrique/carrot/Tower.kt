@@ -52,8 +52,18 @@ enum class TowerType(
     /** 這一關的配置是否提供這座塔。 */
     val isAvailable: Boolean get() = isUnlocked && this in GameState.level.allowedTowers
 
-    /** 射程，單位是格。預覽圈與實際射程共用這一份公式。 */
-    fun rangeCells(level: Int): Float = when (this) {
+    /** 等級上限。冰與月亮的減速到這一級剛好碰到上限，再升沒有意義。 */
+    val maxLevel: Int
+        get() = when (this) {
+            ICE -> 6
+            MOON -> 12
+            else -> 99
+        }
+
+    /** 射程，單位是格。預覽圈與實際射程共用這一份公式，[FROZEN_LEVEL] 之後不再成長。 */
+    fun rangeCells(level: Int): Float = rangeAt(minOf(level, FROZEN_LEVEL))
+
+    private fun rangeAt(level: Int): Float = when (this) {
         ARROW -> 2.4f + level * 0.3f
         ICE -> 2.0f + level * 0.3f
         BOMB -> 1.9f + level * 0.3f
@@ -72,6 +82,9 @@ enum class TowerType(
         }
 
     companion object {
+        /** 射程、濺射半徑、毒持續時間只成長到這一級。 */
+        const val FROZEN_LEVEL = 3
+
         fun fromName(name: String): TowerType =
             values().firstOrNull { it.name == name } ?: ARROW
     }
@@ -115,8 +128,10 @@ class Tower(
     private val paint = Paint().apply { isAntiAlias = true }
     /** 畫完就丟的形狀共用這個，避免每幀配置。 */
     private val scratch = RectF()
+    private var labelLevel = 0
+    private var label = ""
 
-    val isMaxLevel: Boolean get() = level >= MAX_LEVEL
+    val isMaxLevel: Boolean get() = level >= type.maxLevel
 
     /** 射程，單位是格。面板顯示用的也是這個 —— 畫面上有格線，玩家看得懂。 */
     val rangeCells: Float get() = type.rangeCells(level)
@@ -137,33 +152,34 @@ class Tower(
 
     val attackInterval: Int
         get() = when (type) {
-            TowerType.ARROW -> max(18, 40 - level * 6)
-            TowerType.ICE -> max(24, 55 - level * 8)
-            TowerType.BOMB -> max(44, 85 - level * 10)
-            TowerType.MOON -> max(46, 70 - level * 6)
-            TowerType.POISON -> max(40, 72 - level * 8)
-            TowerType.ROCKET -> max(70, 120 - level * 13)
-            TowerType.LIGHT -> max(30, 62 - level * 9)
-            TowerType.SUN -> max(40, 66 - level * 7)
+            TowerType.ARROW -> max(10, 40 - level * 6)
+            TowerType.ICE -> max(12, 55 - level * 8)
+            TowerType.BOMB -> max(20, 85 - level * 10)
+            TowerType.MOON -> max(30, 70 - level * 6)
+            TowerType.POISON -> max(16, 72 - level * 8)
+            TowerType.ROCKET -> max(40, 120 - level * 13)
+            TowerType.LIGHT -> max(14, 62 - level * 9)
+            TowerType.SUN -> max(20, 66 - level * 7)
         }
 
     /** 濺射半徑，單位是格。 */
-    val splashCells: Float get() = 1.2f + level * 0.2f
+    val splashCells: Float get() = 1.2f + minOf(level, TowerType.FROZEN_LEVEL) * 0.2f
 
     val splashRadius: Float get() = gameMap.cellSize * splashCells
-    val slowFactor: Float get() = 0.62f - level * 0.08f
-    val slowDuration: Int get() = 60 + level * 20
+    val slowFactor: Float get() = (0.62f - level * 0.08f).coerceAtLeast(MIN_SLOW_FACTOR)
+    val slowDuration: Int get() = (60 + level * 20).coerceAtMost(ICE_MAX_SLOW_FRAMES)
 
     /** 月亮：範圍大但只是輕度減速，和冰塔的單點強控互補。 */
-    val auraSlowFactor: Float get() = 0.86f - level * 0.06f
-    val auraSlowDuration: Int get() = 70 + level * 20
+    val auraSlowFactor: Float get() = (0.86f - level * 0.06f).coerceAtLeast(MIN_SLOW_FACTOR)
+    val auraSlowDuration: Int get() = (70 + level * 20).coerceAtMost(MOON_MAX_SLOW_FRAMES)
 
     val poisonDamage: Int get() = 1 + level
-    val poisonDuration: Int get() = 150 + level * 40
-    val chainTargets: Int get() = 1 + level
+    val poisonDuration: Int get() = 150 + minOf(level, TowerType.FROZEN_LEVEL) * 40
+    val chainTargets: Int get() = minOf(1 + level, MAX_CHAIN_TARGETS)
 
+    /** 整數算：基礎價 × 1.15 × 等級，捨去到 5 的倍數。 */
     val upgradeCost: Int
-        get() = ((type.baseCost * 1.15f * level) / 5f).toInt() * 5
+        get() = type.baseCost * 115 * level / 500 * 5
 
     val sellValue: Int get() = (invested * 0.65f).toInt()
 
@@ -271,6 +287,10 @@ class Tower(
     private fun drawLevelPips(canvas: Canvas, px: Float, py: Float, cs: Float) {
         if (level <= 1) return
         paint.style = Paint.Style.FILL
+        if (level > MAX_PIPS) {
+            drawLevelLabel(canvas, px, py, cs)
+            return
+        }
         val r = cs * 0.055f
         val gap = r * 2.6f
         val totalW = gap * (level - 1)
@@ -285,7 +305,30 @@ class Tower(
         }
     }
 
+    /** 等級太高畫不下圓點，改成小底板加數字。 */
+    private fun drawLevelLabel(canvas: Canvas, px: Float, py: Float, cs: Float) {
+        if (labelLevel != level) {
+            labelLevel = level
+            label = level.toString()
+        }
+        paint.textSize = cs * 0.17f
+        paint.isFakeBoldText = true
+        val halfW = TextWidths.of(label, paint) / 2f + cs * 0.06f
+        val cx = px + cs / 2f
+        val cy = py + cs * 0.85f
+        paint.color = Colors.of("#99000000")
+        scratch.set(cx - halfW, cy - cs * 0.09f, cx + halfW, cy + cs * 0.09f)
+        canvas.drawRoundRect(scratch, cs * 0.09f, cs * 0.09f, paint)
+        paint.color = Colors.of(type.accentColor)
+        canvas.drawText(label, cx - halfW + cs * 0.06f, cy + paint.textSize * 0.35f, paint)
+        paint.isFakeBoldText = false
+    }
+
     companion object {
-        const val MAX_LEVEL = 3
+        private const val MAX_PIPS = 3
+        const val MAX_CHAIN_TARGETS = 10
+        const val MIN_SLOW_FACTOR = 0.14f
+        const val ICE_MAX_SLOW_FRAMES = 180
+        const val MOON_MAX_SLOW_FRAMES = 300
     }
 }
